@@ -1,0 +1,80 @@
+<div class="container">
+    <h1>Our pricing is simple with no hidden fees</h1>
+    <div class="con">
+        <p class="BM1">7 days free trial. No credit card required.</p>
+        <div class="toggle">
+
+            <p class="BM2">Bill Monthly &nbsp;&nbsp;
+                <label class="switch">
+                    <input type="checkbox" checked>
+                    <span class="slider round"></span>
+                </label>
+                &nbsp;&nbsp;<span class="BM1">Bill Yearly</span>
+
+            </p>
+        </div>
+    </div>
+    <div class="blocks">
+        @for (plan of plans; track plan.id) {
+            
+            @if (plan.isPopular) {
+                
+                <div class="block1"> 
+                    <div class="up">
+                        <div class="title">
+                            {{ plan.name }}
+                            <p class="pm">per month</p>
+                        </div>
+                        <div class="price1 highlighted-price">&nbsp;${{ plan.price }}&nbsp;</div>
+                    </div>
+                    <hr width="300px" style="color: white;">
+
+                    <div class="lis">
+                        @for (feature of plan.features; track feature.id) {
+                            @if (feature.enabled) {
+                                <p class="tag">
+                                    <span class="tic1">&#10004;</span>
+                                    &nbsp;&nbsp;&nbsp;{{ feature.label }}
+                                </p>
+                            } @else {
+                                <p class="tag2">
+                                    <span class="tic3">&#10004;</span>
+                                    &nbsp;&nbsp;&nbsp;{{ feature.label }}
+                                </p>
+                            }
+                        }
+                    </div>
+                    <button class="button2">{{ plan.buttonLabel }}</button>
+                </div>
+            } @else {
+                <div class="block"> 
+                    <div class="up">
+                        <div class="title">
+                            {{ plan.name }}
+                            <p class="pm">per month</p>
+                        </div>
+                        <div class="price1">&nbsp;${{ plan.price }}&nbsp;</div>
+                    </div>
+                    <hr width="300px" style="color: rgb(171, 167, 167);">
+                    <div class="lis">
+                        @for (feature of plan.features; track feature.id) {
+                            @if (feature.enabled) {
+                                <p class="tag">
+                                    <span class="tic">&#10004;</span>
+                                    &nbsp;&nbsp;&nbsp;{{ feature.label }}
+                                </p>
+                            } @else {
+                                <p class="tag2">
+                                    <span class="tic3">&#10004;</span>
+                                    &nbsp;&nbsp;&nbsp;{{ feature.label }}
+                                </p>
+                            }
+                        }
+                    </div>
+                    <button class="button">{{ plan.buttonLabel }}</button>
+                </div>
+            }
+        }
+    </div>
+</div>
+

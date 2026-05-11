@@ -1,0 +1,18 @@
+<nav class="pagination-container">
+  <button class="nav-btn prev" (click)="move(-1)" [disabled]="currentIndex === 0" title="Previous">
+    <span class="icon">❮</span>
+  </button>
+
+  <div class="indicator-wrapper">
+    <div class="step-counter">
+      <span class="current-num">{{ currentIndex + 1 }}</span>
+      <span class="separator">/</span>
+      <span class="total-num">{{ steps.length }}</span>
+    </div>
+  </div>
+
+  <button class="nav-btn next" (click)="move(1)" [disabled]="currentIndex === steps.length - 1" title="Next">
+    <span class="icon">❯</span>
+  </button>
+</nav>
+<router-outlet></router-outlet>

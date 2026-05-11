@@ -1,0 +1,411 @@
+.Container {
+    background-color: #021e36;
+    color: white;
+    justify-content: center;
+    align-items: center;
+}
+hr {
+    width: 100%;
+    border: none;
+    height: 1px;
+    background-color: rgb(171, 167, 167);
+    margin-top: 10px 0;
+}
+.hed{
+    font-size: 15px;
+}
+.Container h2 {
+    font-size: 30px;
+    height: auto;
+    width: auto;
+}
+.logo{
+    display:flex;
+    align-items: center;
+}
+.Container h1 {
+    font-size: 30px;
+    margin-left: 15px;
+}
+
+.con1 {
+    margin-top: 30px;
+}
+
+.divide {
+    display: flex;
+    gap: 100px;
+    justify-content: center;
+}
+.log{
+    display: flex;
+    justify-content: space-between;
+    margin: 0 auto;
+    padding: 20px;
+    max-width: 1000px;
+}
+
+.divide2 {
+    margin-top: 30px;
+    margin-left: 0px;
+    
+}
+
+input[type=text] {
+    width: 200px;
+    padding: 8px 15px;
+    margin: 8px 0;
+    font-size: 12px;
+    border: 1px solid #ccc;
+    box-sizing: border-box;
+    border-radius: 4px;
+    background-color: white;
+    color: #6b6b6c;
+}
+
+.n1 {
+    display: flex;
+    justify-content: left;
+}
+
+.fn,
+.ln {
+    display: flex;
+    flex-direction: column;
+    margin: 15px;
+    justify-content: left;
+}
+
+.d1 {
+    display: flex;
+    margin: 15px;
+    flex-direction: column;
+    justify-content: left;
+
+}
+.dob{
+    display: flex;
+    margin-top: 10px;
+    gap: 15px;
+}
+
+.contact,
+.Mail {
+    display: flex;
+    justify-content: left;
+}
+
+.tel,
+.number {
+    display: flex;
+    flex-direction: column;
+    margin: 15px;
+    justify-content: left;
+}
+
+.m1,
+.m2 {
+    display: flex;
+    flex-direction: column;
+    margin: 15px;
+    justify-content: left;
+}
+
+.btn {
+    height: auto;
+    width: 150px;
+    background-color: #5cfe7b;
+    padding: 5px;
+    border-radius: 30px;
+    color: black;
+    margin-bottom: 100px;
+    margin-top: 20px;
+    display: inline;
+    justify-content: right;
+    margin-left: 350px;
+    cursor: pointer;
+}
+
+.btn2 {
+    height: auto;
+    width: 100px;
+    background-color: #5cfe7b;
+    padding: 5px;
+    border-radius: 30px;
+    color: black;
+    cursor: pointer;
+}
+.stepp {
+    display: flex;
+    margin-top: 30px;
+}
+
+.steps li {
+    font-size: 20px;
+    margin-top: 50px;
+    text-align: right;
+}
+.steps1 li {
+    content: '';
+    width: 1px;
+    height: 650px;
+    background-color: white;
+    position: absolute;
+    margin-right: 0px;
+}
+.step1, .step2, .step3{
+    height: 10px;
+    width: 10px;
+    background-color:#6b6b6c;
+    border-radius: 50%;
+    margin-top: 75px;
+    border-color: white;
+    border-width: 2px;
+
+}
+.steps0{
+    height: 10px;
+    width: 10px;
+    background-color:#5cfe7b;
+    border-radius: 50%;
+    margin-top: 170px;
+    border-color: white;
+    border-width: 2px;
+}
+.bubble{
+    position: relative;
+    z-index: 0;
+    left:0px;
+    display: none;
+}
+.day{
+    width: 50px;
+    background-color: white;
+    color: black;
+    padding: 3px;
+    border-radius: 4px;
+}
+.month{
+    width: 50px;
+    background-color: white;
+    color: black;
+    padding: 3px;
+    border-radius: 4px;
+}
+.year{
+    width: 80px;
+    background-color: white;
+    color: black;
+    padding: 3px;
+    border-radius: 4px;
+}
+.im{
+    display: flex;
+    flex-direction: column;
+    margin-top: 40px;
+    margin-right: 0px;
+    margin-left: 15px;
+}
+.stepsi{
+    height: 45px;
+    width: 45px;
+    margin-top: 5px;
+    margin-bottom: 30px;
+    border-radius: 50px;
+    background-color:#5cfe7b;
+    padding: 12px;
+}
+.im1, .im2, .im3{
+    height: 45px;
+    width: 45px;
+    margin-top: 5px;
+    margin-bottom: 30px;
+    border-radius: 50px;
+    background-color:gray;
+    padding: 10px;
+}
+.popup1 {  
+  background: rgba(177, 173, 173, 0.6);
+  z-index: 0;
+  position: absolute;
+  align-items: center;
+  justify-content: center;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+ }
+.design{
+    height: 300px;
+    width: 500px;
+    background-color: #021e36;
+    justify-content: center;
+    border-radius: 30px;
+    color: white;
+    align-items: center;
+    text-align: center;
+    font-size: 20px;
+    justify-content: space-around;
+    position: relative;
+}
+.ul{
+    display: flex;
+    text-align: center;
+    justify-content: space-around;
+    margin: 40px;
+    text-decoration: underline;
+    font-size: 20px;
+}
+.design h3{
+    margin: 50px;
+    font-size: 30px;
+}
+.btnx{
+    position: absolute;
+    top: 0;
+    right: 0;
+    margin-top: 5px;
+    margin-right: 15px;
+    height: 30px;
+    width: 30px;
+    background-color: red;
+    cursor: pointer;
+}
+@media only screen and (max-width: 460px) {
+    .divide {
+        flex-direction: column;
+        align-items: center;
+        margin-left: 20px;
+    }
+    .log{
+        margin-right: 20px;
+        margin-bottom: 10px;
+    }
+    .im{
+        display: flex;
+        flex-direction: row;
+        justify-content: space-between;
+        gap: 25px;
+        margin: 10px;
+    }
+    .divide2 {
+        margin-left: 0;
+        width: 355px;
+        margin-right: 30px;
+    }
+    .stepp{
+        display: flex;
+        flex-direction: column-reverse;
+    }
+    .steps li{
+        text-align: center;
+    }
+    .con1 {
+        margin-right: 15px;
+        text-align: center;
+    }
+    .n1, .contact, .Mail {
+        flex-direction: row;
+    }
+    input[type=text] {
+        width: 150px;
+    }
+    .btn {
+        margin-left: 0;
+        display: block;
+        margin-left: 200px;
+        margin-right: 20px;
+    }
+    .btn2{
+        margin-left: 180px;
+    }
+    hr {
+        width: 100%;
+    }
+    .steps1 {
+        display: none;
+    }
+}
+@media only screen and (max-width: 750px) {
+    .hr{
+        width: 100%;
+    }
+
+    .log{
+        margin-right: 20px;
+        margin-bottom: 10px;
+    }
+    .im{
+        display: flex;
+        flex-direction: row;
+        justify-content: space-between;
+        gap: 25px;
+        margin: 10px;
+    }
+    .divide2 {
+        margin-left: 0;
+        width: 355px;
+        margin-right: 30px;
+    }
+    .stepp{
+        display: flex;
+        flex-direction: column-reverse;
+    }
+    .steps li{
+        text-align: center;
+    }
+    .con1 {
+        margin-right: 15px;
+        text-align: center;
+    }
+    .n1, .contact, .Mail {
+        flex-direction: row;
+    }
+    input[type=text] {
+        width: 150px;
+    }
+    .btn {
+        margin-left: 0;
+        display: block;
+        margin-left: 200px;
+        margin-right: 20px;
+    }
+    .btn2{
+        margin-left: 200px;
+    }
+    hr {
+        width: 100%;
+    }
+    .steps1 {
+        display: none;
+    }
+}
+@media only screen and (max-width: 950px){
+    .steps1{
+        display: none;
+    }
+        .im{
+        display: flex;
+        flex-direction: row;
+        justify-content: space-between;
+        gap: 25px;
+        margin: 10px;
+    }
+    .stepp{
+        display: flex;
+        flex-direction: column-reverse;
+    }
+    .steps li{
+        text-align: center;
+    }
+        .divide {
+        flex-direction: column;
+        align-items: center;
+        margin-left: 20px;
+    }
+        .con1 {
+        margin-right: 15px;
+        text-align: center;
+    }
+}

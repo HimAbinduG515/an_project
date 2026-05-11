@@ -1,0 +1,4 @@
+[
+  { "id": "SP-003", "detail": "Record for Case #445", "type": "Criminal", "priority": "Medium" },
+  { "id": "SP-004", "detail": "Record for Case #446", "type": "Civil", "priority": "High" }
+]

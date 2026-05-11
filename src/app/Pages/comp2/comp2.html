@@ -1,0 +1,154 @@
+<div class="Container">
+    <div class="log">
+        <div class="logo">
+            <img src="logo_1.png" height="70" width="70">
+        </div>
+        <button class="btn2">Login</button>
+    </div>
+    <hr>
+    <div class="divide">
+        <div class="con1">
+            <h2>Step 1</h2>
+            <p class="hed"> Enter your personal information</p>
+            <div class="stepp">
+                <div class="steps">
+                    <ul>
+                        <li>Personal Information </li>
+                        <li>Education</li>
+                        <li> Work Experience</li>
+                        <li> User Photo</li>
+                    </ul>
+                </div>
+                <div class="im">
+                    <div class="stepsi">
+                        <img src="user.png" height="35" width="35">
+                    </div>
+                    <div class="im1">
+                        <img src="graduation.png" height="50" width="50">
+                    </div>
+                    <div class="im2">
+                        <img src="travel.png" height="50" width="50">
+                    </div>
+                    <div class="im3">
+                        <img src="photo.png" height="50" width="50">
+                    </div>
+
+                </div>
+            </div>
+        </div>
+        <div class="steps1">
+            <ul>
+                <li></li>
+                <li></li>
+                <li></li>
+                <li></li>
+            </ul>
+        </div>
+        <div class="bubble">
+        <div class="steps0">
+        </div>
+                <div class="step1">
+        </div>
+                <div class="step2">
+        </div>
+                <div class="step3">
+        </div>
+        </div>
+        <div class="divide2">
+            <h1>Personal Information</h1>
+            <p class="d1"> Enter your Personal Information to get closer to Contractors</p>
+            <div class="n1">
+                <div class="fn">
+                    <label for="uname">First Name</label>
+                    <img >
+                    <input type="text" placeholder=" 👤Enter your First Name" name="uname" required>
+                </div>
+                <div class="ln">
+                    <label for="uname">Last Name</label>
+                    <input type="text" placeholder=" 👤Enter Your Last Name" name="uname" required>
+                </div>
+            </div>  
+            <div class="d1">
+                <p>Date of birth</p>
+                <div class="dob">
+                    <form class="day">
+                        <label for="dob"></label>
+                        <select name="dob" id="dob">
+                            <option selected>DD</option>
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                            <option value="4">5</option>
+                            <option value="4">6</option>
+                            <option value="4">7</option>
+                        </select>
+                    </form>
+                    <form class="month">
+                        <label for="dob"></label>
+                        <select name="dob" id="dob">
+                            <option selected>MM</option>
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                            <option value="4">5</option>
+                            <option value="4">6</option>
+                            <option value="4">7</option>
+                        </select>
+                    </form>
+                    <form class="year">
+                        <label for="dob"></label>
+                        <select name="dob" id="dob">
+                            <option selected>YYYY</option>
+                            <option value="1">2000</option>
+                            <option value="2">2001</option>
+                            <option value="3">2002</option>
+                            <option value="4">2003</option>
+                            <option value="4">2004</option>
+                            <option value="4">2005</option>
+                            <option value="4">2006</option>
+                        </select>
+                    </form>
+                </div>
+            </div>
+            <div class="contact">
+                <div class="number">
+                    <label for="con">Phone Number</label>
+                    <input type="text" placeholder="🕻 Enter Your Mobile Number" name="con" required>
+                </div>
+                <div class="tel">
+                    <label for="tele">Telephone Number</label>
+                    <input type="text" placeholder="Enter your Telephone Number" name="tele" required>
+                </div>
+            </div>
+            <div class="Mail">
+                <div class="m1">
+                    <label for="mail">Email</label>
+                    <input type="text" placeholder="🖂Enter Your E-mail Address" name="mail" required>
+                </div>
+                <div class="m2">
+                    <label for="maail">Confirm E-mail</label>
+                    <input type="text" placeholder="Re-Enter Your E-mail Address" name="maail" required>
+                </div>
+            </div>
+            <button class="btn" (click)="open()"> Next &nbsp;&nbsp;&nbsp;&nbsp;&rarr;</button>
+            @if (isOpen) {
+            <div class="popup1">
+                <div class="design">
+                    <button class="btnx" (click)="close()">x</button>
+                    <h3>Thank you for Registering!!!</h3>
+                    <h3>Submitted Successfully</h3>
+                    <div class="ul">
+                        <p>Help?</p>
+                        <p>Login</p>
+                        <p>FAQ</p>
+                    </div>
+                </div>
+            </div>
+            }
+
+
+        </div>
+    </div>
+</div>

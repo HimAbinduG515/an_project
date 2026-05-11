@@ -1,0 +1,62 @@
+<div class="batch-details-container">
+    <header class="batch-header">
+        <div class="header-left">
+            <h1 class="title">Batch Records View</h1>
+            <p class="subtitle">Detailed records for Batch #{{ batchId }}</p>
+        </div>
+        <div class="header-right">
+
+            <button class="btn-availability" (click)="checkAvailability()" [disabled]="calculatingAvailability">
+                Check Availability
+            </button>
+        </div>
+    </header>
+
+    @if (errorMessage) {
+    <div class="error-banner">
+        ⚠️ {{ errorMessage }}
+    </div>
+    }
+
+    @if (calculationResult) {
+    <div class="result-banner">
+        ✅ Calculation Complete: Found {{ calculationResult.sp_count || calculationResult.data?.sp_count || 0 }} SPs
+    </div>
+    }
+
+    <section class="card">
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        @for (col of recordColumns; track col) {
+                        <th>{{ col | titlecase }}</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (record of records; track record.id) {
+                    <tr>
+                        @for (col of recordColumns; track col) {
+                        <td>{{ record[col] }}</td>
+                        }
+                    </tr>
+                    } @empty {
+                    @if (!fetchingRecords) {
+                    <tr>
+                        <td [attr.colspan]="recordColumns.length || 6" class="empty-state">No records found for this
+                            batch.</td>
+                    </tr>
+                    }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    @if (fetchingRecords) {
+    <div class="loader-overlay">
+        <div class="loader-text">Loading batch details...</div>
+    </div>
+    }
+</div>

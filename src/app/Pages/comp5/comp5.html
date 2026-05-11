@@ -1,0 +1,199 @@
+<div class="con">
+  <div class="all">
+    <div class="head">
+      <div class="h1"><span class="curl">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>Untitled UI</div>
+      <div class="left">
+        @for (step of steps; track step.id) {
+        @if (currentStep() === step.id) {
+        <div class="step-nav-item active" (click)="goto(step.id)" style="cursor: pointer">
+          <div class="step-tic">&#10004;</div>
+          <div class="step-text">
+            <h4>{{ step.title }}</h4>
+            <p>{{ step.description }}</p>
+          </div>
+        </div>
+        }
+        @else {
+        <div class="step2" (click)="goto(step.id)" style="cursor: pointer">
+          <div class="step-indicator">&#10004;</div>
+          <div class="step-text">
+            <h4>{{ step.title }}</h4>
+            <p>{{ step.description }}</p>
+          </div>
+        </div>
+        }
+
+        }
+        <div class="ui">
+          <p>&copy;UntitledUI 2077</p>
+          <div class="ui2">
+            <p>&#9993; help@untitledui.com</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="right">
+      @if (currentStep() === 1) {
+      <div class="five">
+
+        <div class="flag"><img src="flag.png" height="30" width="30"> </div>
+        <div class="h2">Your Details</div>
+        <p class="para">Please provide your name and email.</p>
+        <div class="google">
+          <img src="google.png" height="20" width="20"> &nbsp;&nbsp;&nbsp;
+          <a href="https://www.google.com/ " target="_blank">Sign up with Google</a>
+        </div>
+
+        <div class="n1">
+          <div class="fn">
+            <label class="h3">First Name *</label>
+            <input type="text" [(ngModel)]="formData.fname" name="fname" #fname="ngModel"
+              placeholder="Enter your First Name" required>
+          </div>
+          <div class="fn">
+            <label class="h3">Last Name *</label>
+            <input type="text" [(ngModel)]="formData.lname" name="lname" #lname="ngModel"
+              placeholder="Enter your Last Name" required>
+          </div>
+          <div class="fn">
+            <label class="h3">Email *</label>
+            <input type="text" [(ngModel)]="formData.email" name="email" #email="ngModel" placeholder="Enter your email"
+              required>
+          </div>
+        </div>
+        <button class="btn" (click)="nextStep()">Continue</button>
+      </div>
+      }
+      @if (currentStep() === 2) {
+      <div class="five">
+        <div class="flag"><img src="lock.png" height="30" width="30"> </div>
+        <div class="h2">Choose a password</div>
+        <p class="para">Must be atleast 8 characters.</p>
+        <div class="lock">
+          <div class="fn">
+            <label for="pwd">Password*</label>
+            <input [type]="showPwd ? 'text' : 'password'" placeholder="Choose a Password" [(ngModel)]="formData.pwd"
+              name="pwd" required>
+
+            <span class="eye" (click)="view('pwd')">
+              <img [src]="showPwd ? 'eye-open.png' : 'eye.png'" height="20" width="20">
+            </span>
+          </div>
+          <div class="fn">
+            <label for="cpwd">Confirm Password*</label>
+            <input [type]="showCpwd ? 'text' : 'password'" placeholder="Confirm Password" [(ngModel)]="formData.cpwd"
+              name="cpwd" required>
+
+          </div>
+        </div>
+
+        <button class="btn" (click)="nextStep()">Continue</button>
+      </div>
+      }
+      @if (currentStep() === 3) {
+      <div class="five">
+        <div class="flag"><img src="add.png" height="30" width="30"> </div>
+        <div class="h2">Invite your team</div>
+        <p class="para">Start Collaborating with your team.</p>
+        <div class="n1">
+          <div class="fn">
+            <label class="h3">Email addresses*</label>
+            <input type="text" [(ngModel)]="formData.add" #add="ngModel" name="add"
+              placeholder="Enter an email address">
+          </div>
+        </div>
+        <button class="btn" (click)="nextStep()" [disabled]="add.invalid">Continue</button>
+      </div>
+      }
+      @if (currentStep() === 4) {
+      <div class="five">
+        <div class="flag"><img src="rocket.png" height="30" width="30"> </div>
+        <div class="h2">Add your Socials</div>
+        <p class="para">Share Post to your social accounts.</p>
+        <div class="social">
+          <div class="fn">
+            <label class="h3">Twitter</label>
+            <input type="text1" [(ngModel)]="formData.twit" name="twit" placeholder="twitter.com/@example">
+          </div>
+          <div class="fn">
+            <label class="h3">AngelList</label>
+            <input type="text2" [(ngModel)]="formData.angel" name="angel" placeholder="angel.co/company/example">
+          </div>
+          <div class="fn">
+            <label class="h3">LinkedIn</label>
+            <input type="text3" [(ngModel)]="formData.link" name="link" placeholder="linkedin.com/company/example">
+          </div>
+        </div>
+        <button class="btn" (click)="finish()">Complete Sign up</button>
+      </div>
+      }
+      @if (currentStep() === 5) {
+      <div class="five">
+        <div class="flag"><img src="review.png" height="30" width="30"> </div>
+        <div class="h2">Review Details</div>
+        <div class="s5">
+          <span class="label">Full Name :</span>
+          <span class="value">{{ formData.fname }} {{ formData.lname }}</span>
+        </div>
+        <div class="s5">
+          <span class="label">Email :</span>
+          <span class="value">{{ formData.email }}</span>
+        </div>
+        <div class="s5">
+          <span class="label">Alt mail :</span>
+          <span class="value">{{ formData.add }}</span>
+        </div>
+
+        <div class="s">
+          <div class="s5">
+            <span class="label">Twitter :</span>
+            <span class="value">{{ formData.twit }}</span>
+          </div>
+          <div class="s5">
+            <span class="label">AngelList :</span>
+            <span class="value">{{ formData.angel }}</span>
+          </div>
+          <div class="s5">
+            <span class="label">LinkedIn :</span>
+            <span class="value">{{ formData.link }}</span>
+          </div>
+        </div>
+        <button class="btn" (click)="Done()">Submit</button>
+        @if (isDone) {
+        <div class="popup1">
+          <div class="design">
+            <button class="btnx" (click)="close()">x</button>
+            <h3>Thank you for Registering!!!</h3>
+            <h3>Submitted Successfully</h3>
+          </div>
+        </div>
+        }
+
+      </div>
+      }
+      <div class="dots">
+        @for (step of steps; track step.id) {
+        @if (currentStep() === step.id) {
+        <div class="scroll" (click)="goto(step.id)" style="cursor: pointer">
+
+        </div>
+        }
+        @else {
+        <div class="scroll2" (click)="goto(step.id)" style="cursor: pointer">
+
+        </div>
+        }
+        }
+
+      </div>
+
+    </div>
+  </div>
+
+      @if (showSnackbar) {
+        <div class="snackbar">
+          <span class="message">{{ snackbarMessage }}</span>
+          <button class="xo" (click)="closes()">ok</button>
+        </div>
+        }
+</div>

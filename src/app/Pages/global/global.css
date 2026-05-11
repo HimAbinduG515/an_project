@@ -1,0 +1,75 @@
+.pagination-container {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 5px;
+  background: #9898ff;
+  border-radius: 12px;
+  border: 1px solid #313244;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+  z-index: 1;
+}
+
+.nav-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  border: 1px solid #45475a;
+  color: #cdd6f4;
+  box-shadow: 0 8px 30px rgba(227, 226, 226, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.nav-btn:hover:not(:disabled) {
+  background: #6366f1;
+  color: #ffffff;
+  border-color: #6366f1;
+}
+
+.nav-btn:disabled {
+  opacity: 0.2;
+  cursor: not-allowed;
+  background: #1e1e2e;
+}
+
+.indicator-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 60px;
+}
+
+.step-counter {
+  font-family: inherit;
+  font-weight: 600;
+  color: #cdd6f4;
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.current-num {
+  color: white;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.separator {
+  color: white;
+  font-size: 14px;
+    font-weight: 800;
+
+}
+
+.total-num {
+  color:white;
+  font-size: 14px;
+    font-weight: 800;
+
+}

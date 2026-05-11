@@ -1,0 +1,4 @@
+[
+  { "id": 101, "name": "Batch Gamma", "status": "Pending", "date": "2024-05-10" },
+  { "id": 102, "name": "Batch Delta", "status": "Completed", "date": "2024-05-11" }
+]
