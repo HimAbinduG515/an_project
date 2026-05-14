@@ -1,62 +1,65 @@
-<div class="batch-details-container">
-    <header class="batch-header">
-        <div class="header-left">
-            <h1 class="title">Batch Records View</h1>
-            <p class="subtitle">Detailed records for Batch #{{ batchId }}</p>
-        </div>
-        <div class="header-right">
+<app-dynamic-table
+  [data]="records"
+  [columns]="recordColumns"
+  [columnLabels]="columnLabels"
 
-            <button class="btn-availability" (click)="checkAvailability()" [disabled]="calculatingAvailability">
-                Check Availability
-            </button>
-        </div>
-    </header>
+  [serverSide]="true"
 
-    @if (errorMessage) {
-    <div class="error-banner">
-        ⚠️ {{ errorMessage }}
+  [currentPageServer]="currentPage"
+  [totalPagesServer]="totalPages"
+  [totalItemsServer]="totalRecords"
+
+  [pageSize]="pageSize"
+
+  [sortBy]="sortBy"
+  [sortOrder]="sortOrder"
+
+  [sortableColumns]="allowedSortColumns"
+
+  (pageChange)="onPageChange($event)"
+  (sortChange)="onSortChange($event)"
+  (pageSizeChange)="onPageSizeChange($event)"
+>
+
+  <div page-title>
+    <h1 class="page-title">
+      Batch Records
+    </h1>
+
+    <p class="page-subtitle">
+      Detailed insights and management for Batch #{{ batchId }}
+    </p>
+  </div>
+
+  <div page-actions>
+    <div class="action-group">
+
+      <button
+        class="btn-secondary"
+        (click)="goBack()"
+      >
+        ← Back
+      </button>
+
+      <button
+        class="btn-primary"
+        (click)="checkAvailability()"
+        [disabled]="availabilityLoading"
+      >
+        {{
+          availabilityLoading
+            ? 'Checking...'
+            : 'Check Availability'
+        }}
+      </button>
+
     </div>
-    }
+  </div>
 
-    @if (calculationResult) {
-    <div class="result-banner">
-        ✅ Calculation Complete: Found {{ calculationResult.sp_count || calculationResult.data?.sp_count || 0 }} SPs
-    </div>
-    }
+  <div class="data-card-header">
+    <span class="badge">
+      {{ totalRecords }} Records
+    </span>
+  </div>
 
-    <section class="card">
-        <div class="table-wrapper">
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        @for (col of recordColumns; track col) {
-                        <th>{{ col | titlecase }}</th>
-                        }
-                    </tr>
-                </thead>
-                <tbody>
-                    @for (record of records; track record.id) {
-                    <tr>
-                        @for (col of recordColumns; track col) {
-                        <td>{{ record[col] }}</td>
-                        }
-                    </tr>
-                    } @empty {
-                    @if (!fetchingRecords) {
-                    <tr>
-                        <td [attr.colspan]="recordColumns.length || 6" class="empty-state">No records found for this
-                            batch.</td>
-                    </tr>
-                    }
-                    }
-                </tbody>
-            </table>
-        </div>
-    </section>
-
-    @if (fetchingRecords) {
-    <div class="loader-overlay">
-        <div class="loader-text">Loading batch details...</div>
-    </div>
-    }
-</div>
+</app-dynamic-table>

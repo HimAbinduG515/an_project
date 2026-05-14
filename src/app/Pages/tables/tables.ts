@@ -1,20 +1,41 @@
-import { Component, ElementRef, OnInit, ViewChild, ChangeDetectorRef } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  OnInit,
+  ViewChild,
+  ChangeDetectorRef,
+} from '@angular/core';
+
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Router, RouterModule } from '@angular/router';
+
 import { ApiService } from '../../services/api';
-import { Router } from '@angular/router';
+import {
+  DynamicTable,
+  SortEvent,
+  PageEvent,
+} from '../../Components/dynamic-table/dynamic-table';
+
+interface BatchMeta {
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+  sortBy: string;
+  sortOrder: 'ASC' | 'DESC' | '';
+  allowedSortColumns: string[];
+}
 
 @Component({
   selector: 'app-tables',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, DynamicTable, RouterModule],
   templateUrl: './tables.html',
   styleUrl: './tables.css',
 })
 export class Tables implements OnInit {
-
-  @ViewChild('fileUpload')
-  fileUploadRef!: ElementRef<HTMLInputElement>;
+  @ViewChild('fileUpload') fileUploadRef!: ElementRef<HTMLInputElement>;
 
   activeTab: 'batches' | 'sp-records' = 'batches';
 
@@ -25,69 +46,167 @@ export class Tables implements OnInit {
   batches: any[] = [];
   batchColumns: string[] = [];
 
-  latitude: number | null = null;
-  longitude: number | null = null;
-  radius = 10;
+  batchPage = 1;
+  batchPageSize = 5;
+  batchTotalItems = 0;
+  batchTotalPages = 1;
+
+  batchSortBy = '';
+  batchSortOrder: 'ASC' | 'DESC' | '' = '';
+
+  batchAllowedSortColumns: string[] = [];
+
+  spColumns: string[] = [
+    'id',
+    'sp_name',
+    'district_name',
+    'sp_coordinates',
+    'actions',
+  ];
+
+  latitude: number | null = 0.0;
+  longitude: number | null = 0.0;
+  radius = 0;
   availabilityResponse: any = null;
-  spIdRows: any[][] = [];
+  visibleIdsCount = 59;
 
   loading = false;
   errorMessage = '';
-  connectionStatus: 'checking' | 'connected' | 'disconnected' = 'disconnected';
+  connectionStatus: 'checking' | 'connected' | 'disconnected' =
+    'disconnected';
+filters = {
+  status: [],
+  fileType: [],
+  totalCountOperator: '',
+  totalCountValue: null,
+  createdFrom: '',
+  createdTo: '',
+};
 
+statusOptions = [
+ 'pending',
+ 'success',
+ 'error'
+];
+
+fileTypeOptions = [
+ 'csv',
+ 'xlsx',
+ 'xls'
+];
+
+countOperators = [
+ {label:'>',value:'greaterThan'},
+ {label:'<',value:'lessThan'},
+ {label:'=',value:'equalTo'},
+];
 
   constructor(
     private apiService: ApiService,
     private cdr: ChangeDetectorRef,
-    private router: Router
-  ) { }
+    private router: Router,
+  ) {}
 
   ngOnInit(): void {
-    setTimeout(() => {
-      this.fetchData();
-    }, 0);
-  }
-
-  private toArray(data: any): any[] {
-    if (Array.isArray(data)) return data;
-    if (data?.data && Array.isArray(data.data)) return data.data;
-    if (data?.batches && Array.isArray(data.batches)) return data.batches;
-    if (data?.records && Array.isArray(data.records)) return data.records;
-    if (data?.results && Array.isArray(data.results)) return data.results;
-
-    if (data && typeof data === 'object' && !Array.isArray(data)) {
-      return [data];
+    if (this.router.url.includes('sp-records')) {
+      this.activeTab = 'sp-records';
+    } else {
+      this.activeTab = 'batches';
+      this.fetchBatches();
     }
-    return [];
   }
 
-  fetchData(): void {
-    this.checkConnection();
+  fetchBatches(): void {
     this.loading = true;
     this.errorMessage = '';
 
-    this.apiService.getBatches().subscribe({
-      next: (response) => {
-        this.batches = this.toArray(response);
-        if (this.batches.length > 0) {
-          this.batchColumns = Object.keys(this.batches[0]).filter(key =>
-            !key.startsWith('_') && key !== 'updatedAt' && key !== '__v'
-          );
-        } else {
-          this.batchColumns = [];
-        }
-        this.loading = false;
-      },
-      error: (err) => {
-        console.error('Batches fetch error:', err);
-        this.errorMessage = `Could not connect to backend (${err.status || 'network error'})`;
-        this.loading = false;
-      }
-    });
+   this.apiService.getBatches(
+ this.batchPage,
+ this.batchPageSize,
+ this.filters,
+ this.batchSortBy,
+ this.batchSortOrder
+)
+      .subscribe({
+        next: response => {
+          const raw =
+            response?.data ??
+            response?.batches ??
+            response?.results ??
+            response ??
+            [];
+
+          this.batches = Array.isArray(raw) ? raw : raw ? [raw] : [];
+
+          const meta: BatchMeta | undefined = response?.meta;
+
+          if (meta) {
+            this.batchPage = meta.page;
+            this.batchTotalItems = meta.total;
+            this.batchTotalPages = meta.totalPages;
+            this.batchPageSize = meta.limit;
+            this.batchAllowedSortColumns = meta.allowedSortColumns ?? [];
+          }
+
+          if (this.batches.length > 0 && this.batchColumns.length === 0) {
+            this.batchColumns = Object.keys(this.batches[0]).filter(
+              key =>
+                !key.startsWith('_') &&
+                key !== '__v' &&
+                key !== 'updatedAt',
+            );
+
+            if (!this.batchColumns.includes('actions')) {
+              this.batchColumns.push('actions');
+            }
+          }
+
+          setTimeout(() => {
+            this.loading = false;
+            this.cdr.detectChanges();
+          });
+        },
+
+        error: err => {
+          console.error(err);
+          this.errorMessage = `Could not connect to backend (${
+            err.status || 'network error'
+          })`;
+
+          setTimeout(() => {
+            this.loading = false;
+            this.cdr.detectChanges();
+          });
+        },
+      });
+  }
+
+  onBatchPageChange(event: PageEvent): void {
+    this.batchPage = event.page;
+    this.fetchBatches();
+  }
+
+  onBatchPageSizeChange(size: number): void {
+    this.batchPageSize = size;
+    this.batchPage = 1;
+    this.fetchBatches();
+  }
+
+  onBatchSortChange(event: SortEvent): void {
+    this.batchSortBy = event.sortBy;
+    this.batchSortOrder = event.sortOrder;
+    this.batchPage = 1;
+    this.fetchBatches();
   }
 
   switchTab(tab: 'batches' | 'sp-records'): void {
     this.activeTab = tab;
+
+    if (tab === 'batches') {
+      this.fetchBatches();
+    } else {
+      this.availabilityResponse = null;
+    }
   }
 
   openUploadModal(): void {
@@ -109,6 +228,7 @@ export class Tables implements OnInit {
   onFileSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
+
     if (file) {
       this.selectedFile = file;
     }
@@ -132,6 +252,7 @@ export class Tables implements OnInit {
     this.isDragging = false;
 
     const file = event.dataTransfer?.files?.[0];
+
     if (file) {
       this.selectedFile = file;
     }
@@ -140,37 +261,71 @@ export class Tables implements OnInit {
   confirmUpload(): void {
     if (!this.selectedFile) return;
 
-    this.errorMessage = '';
     this.loading = true;
+    this.errorMessage = '';
 
     this.apiService.uploadBatch(this.selectedFile).subscribe({
       next: () => {
         alert('Batch uploaded successfully');
         this.closeUploadModal();
-        this.fetchData();
+        this.batchPage = 1;
+        this.batchColumns = [];
+        this.fetchBatches();
       },
-      error: (error) => {
+
+      error: error => {
         console.error(error);
-        this.errorMessage = error.error?.message || error.message || 'Batch upload failed';
+        this.errorMessage =
+          error.error?.message || error.message || 'Batch upload failed';
+
         this.loading = false;
+        this.cdr.detectChanges();
       },
     });
   }
 
   viewBatch(batchId: number): void {
-    this.router.navigate(['/batch', batchId]);
+    this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => {
+      this.router.navigate(['/batch', batchId]);
+    });
+  }
+
+  viewSp(spId: number): void {
+    this.router.navigate(['/sp', spId]);
+  }
+
+  processBatch(batchId: number): void {
+    this.loading = true;
+
+    this.apiService.processBatch(batchId).subscribe({
+      next: response => {
+        console.log(response);
+        alert('Batch processed successfully');
+        this.fetchBatches();
+      },
+
+      error: error => {
+        console.error(error);
+        this.errorMessage = error.error?.message || 'Failed to process batch';
+        this.loading = false;
+      },
+    });
+  }
+
+  processSp(spId: number): void {
+    alert(`Processing SP record #${spId}...`);
   }
 
   searchAvailability(): void {
-    if (this.latitude === null || this.longitude === null || !this.radius) {
+    if (this.latitude === null || this.longitude === null) {
       alert('Please enter latitude, longitude and radius');
       return;
     }
 
-    this.errorMessage = '';
     this.loading = true;
+    this.errorMessage = '';
     this.availabilityResponse = null;
-    this.spIdRows = [];
+    this.visibleIdsCount = 59;
 
     this.apiService
       .spAvailability({
@@ -179,52 +334,44 @@ export class Tables implements OnInit {
         radius: Number(this.radius),
       })
       .subscribe({
-        next: (data) => {
+        next: data => {
           this.availabilityResponse = data?.data || data || null;
-          const ids = this.availabilityResponse?.sp_ids || [];
-          this.spIdRows = this.groupIds(ids, 10);
-          this.loading = false;
+
+          setTimeout(() => {
+            this.loading = false;
+            this.cdr.detectChanges();
+          });
         },
-        error: (error) => {
+
+        error: error => {
           console.error(error);
-          this.errorMessage = error.error?.message || error.message || 'Failed to fetch SP availability';
-          this.loading = false;
+          this.errorMessage =
+            error.error?.message ||
+            error.message ||
+            'Failed to fetch SP availability';
+
+          setTimeout(() => {
+            this.loading = false;
+            this.cdr.detectChanges();
+          });
         },
       });
   }
 
-  checkConnection(): void {
-    this.connectionStatus = 'checking';
-    this.cdr.detectChanges();
-
-    const safetyTimeout = setTimeout(() => {
-      if (this.connectionStatus === 'checking') {
-        this.connectionStatus = 'disconnected';
-        this.cdr.detectChanges();
-      }
-    }, 5000);
-
-    this.apiService.healthCheck().subscribe({
-      next: () => {
-        clearTimeout(safetyTimeout);
-        this.connectionStatus = 'connected';
-        this.cdr.detectChanges();
-      },
-      error: (err) => {
-        clearTimeout(safetyTimeout);
-        console.error('Connection health check failed:', err);
-        this.connectionStatus = 'disconnected';
-        this.cdr.detectChanges();
-      }
-    });
+  showMoreIds(): void {
+    this.visibleIdsCount = this.availabilityResponse?.sp_ids?.length || 0;
   }
 
-  private groupIds(ids: any[], size: number): any[][] {
-    const result: any[][] = [];
-    if (!ids) return result;
-    for (let i = 0; i < ids.length; i += size) {
-      result.push(ids.slice(i, i + size));
-    }
-    return result;
+  showLessIds(): void {
+    this.visibleIdsCount = 59;
+  }
+
+  formatHeader(col: string): string {
+    if (!col) return '';
+
+    return col
+      .replace(/_/g, ' ')
+      .replace(/([a-z])([A-Z])/g, '$1 $2')
+      .trim();
   }
 }

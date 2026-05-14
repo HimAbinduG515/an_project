@@ -1,0 +1,186 @@
+<div class="app-layout">
+  @if (showLayout) {
+
+  <!-- GLOBAL HEADER -->
+  <header class="main-header">
+    <div class="header-container">
+
+      <div class="header-left">
+        <div class="logo-area" routerLink="/tables">
+          <div class="logo-icon">SP</div>
+
+          <div class="brand-text">
+            <h1 class="title">SP Management</h1>
+            <p class="subtitle">Enterprise Data System</p>
+          </div>
+        </div>
+      </div>
+
+      <nav class="main-nav">
+        <a routerLink="/tables" routerLinkActive="active" class="nav-link">
+          <span class="nav-text">Dashboard</span>
+        </a>
+      </nav>
+
+    </div>
+  </header>
+  }
+
+  <main class="main-content">
+
+    @if (showLayout) {
+    <!-- PAGE HEADER SLOT -->
+    <div class="page-header-container">
+      <div class="page-header-left">
+        <ng-content select="[page-title]"></ng-content>
+      </div>
+      <div class="page-header-right">
+        <ng-content select="[page-actions]"></ng-content>
+      </div>
+    </div>
+    }
+
+    <!-- TABS SLOT -->
+    <ng-content select="[page-tabs]"></ng-content>
+
+    <!-- TABLE -->
+    @if (columns.length > 0) {
+    <div class="dynamic-table-wrapper">
+
+      <div class="table-scroll">
+        <table>
+
+          <thead>
+            <tr>
+              @for (col of columns; track col) {
+              <th [class.sortable-col]="isSortable(col)" [class.sort-active]="serverSide && sortBy === col"
+                (click)="onHeaderClick(col)">
+                {{ formatHeader(col) | titlecase }}
+
+                @if (isSortable(col)) {
+                <span class="sort-icon">{{ getSortIcon(col) }}</span>
+                }
+              </th>
+              }
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (item of paginatedData; track item.id || item.batchId || $index) {
+            <tr [class.selectable]="clickableRows" (click)="onRowClick(item)">
+              @for (col of columns; track col) {
+              <td>
+                <ng-container *ngTemplateOutlet="
+                    cellTemplate || defaultCell;
+                    context: { $implicit: item[col], column: col, item: item }
+                  "></ng-container>
+
+                <ng-template #defaultCell let-value let-col="column">
+                  {{ value }}
+                </ng-template>
+              </td>
+              }
+            </tr>
+            }
+            @empty {
+            <tr>
+              <td [attr.colspan]="columns.length" class="empty-state">
+                No records found.
+              </td>
+            </tr>
+            }
+          </tbody>
+
+        </table>
+      </div>
+
+      <div class="pagination-section">
+
+        <div class="pagination-info">
+          Showing <strong>{{ startIndex }}</strong>
+          to <strong>{{ endIndex }}</strong>
+          of <strong>{{ totalCount }}</strong> results
+        </div>
+
+        <!-- PAGE SIZE SELECTOR -->
+        <div class="page-size-selector">
+          <label>Rows:</label>
+
+          <select [value]="pageSize" (change)="onPageSizeChange($event)">
+            @for (size of pageSizeOptions; track size) {
+            <option [value]="size">{{ size }}</option>
+            }
+          </select>
+        </div>
+
+        <!-- PAGINATION CONTROLS -->
+        <div class="pagination-controls">
+
+          <button class="nav-btn" (click)="previousPage()" [disabled]="activePage === 1">
+            ‹ Previous
+          </button>
+
+          <button class="nav-btn" (click)="goToPage(1)" [disabled]="activePage === 1">
+            « First
+          </button>
+          <div class="page-numbers">
+            @for (page of totalPagesArray; track page) {
+
+            @if (
+            page === 1 ||
+            page === totalPages ||
+            (page >= activePage - 1 && page <= activePage + 1) ) { <button class="page-btn"
+              [class.active]="page === activePage" (click)="goToPage(page)">
+              {{ page }}
+              </button>
+              }
+
+              @else if (page === 2 || page === totalPages - 1) {
+              <span class="ellipsis">...</span>
+              }
+
+              }
+          </div>
+
+          <button class="nav-btn" (click)="goToPage(totalPages)" [disabled]="activePage === totalPages">
+            Last »
+          </button>
+
+          <button class="nav-btn" (click)="nextPage()" [disabled]="activePage === totalPages">
+            Next ›
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+    }
+
+    <!-- EXTRA SLOT -->
+    <ng-content></ng-content>
+
+  </main>
+
+  @if (showLayout) {
+  <!-- FOOTER -->
+  <footer class="main-footer">
+    <div class="footer-container">
+
+      <div class="footer-left">
+        <p>&copy; 2026 SP Management System. All rights reserved.</p>
+      </div>
+
+      <div class="footer-right">
+        <nav class="footer-nav">
+          <a href="#">Privacy Policy</a>
+          <a href="#">Terms of Service</a>
+          <a href="#">Contact Support</a>
+        </nav>
+      </div>
+
+    </div>
+  </footer>
+  }
+
+</div>

@@ -1,106 +1,39 @@
-<div class="tables-container">
-
-    <header class="tables-header">
-        <div class="header-left">
-            <h1 class="title">Data Management</h1>
-            <p class="subtitle">Upload and manage batch records or search SP availability</p>
-        </div>
-        <div class="header-right">
-            <button class="btn-primary" (click)="openUploadModal()" [disabled]="loading">Upload New Batch</button>
-        </div>
-    </header>
-
-
-    <nav class="tables-nav">
-        <button class="nav-item" [class.active]="activeTab === 'batches'" (click)="switchTab('batches')">
-            Batches
-        </button>
-        <button class="nav-item" [class.active]="activeTab === 'sp-records'" (click)="switchTab('sp-records')">
-            SP Records Search
-        </button>
-    </nav>
-
-    @if (errorMessage) {
-    <div class="error-banner">
-        <span class="error-message">{{ errorMessage }}</span>
-        <button class="btn-close-error" (click)="errorMessage = ''">&times;</button>
-    </div>
-    }
-
-    @if (loading && !showUploadModal) {
-
-    <div class="loader-overlay">
-        <div class="loader-text">Loading data...</div>
-    </div>
-    }
+<app-dynamic-table
+  [data]="activeTab === 'batches' ? batches : (availabilityResponse?.sp_records || [])"
+  [columns]="activeTab === 'batches' ? batchColumns : (availabilityResponse?.sp_records?.length ? spColumns : [])"
+  [serverSide]="activeTab === 'batches'"
+  [currentPageServer]="batchPage"
+  [totalPagesServer]="batchTotalPages"
+  [totalItemsServer]="batchTotalItems"
+  [pageSize]="batchPageSize"
+  [sortBy]="batchSortBy"
+  [sortOrder]="batchSortOrder"
+  [sortableColumns]="batchAllowedSortColumns"
+  (pageChange)="onBatchPageChange($event)"
+  (sortChange)="onBatchSortChange($event)"
+  (pageSizeChange)="onBatchPageSizeChange($event)"
+>
 
     @if (activeTab === 'batches') {
-    <div class="tab-content">
-        <div class="modern-table-card">
-            <div class="table-wrapper">
-                <table class="data-table">
-                    <thead>
-                        <tr class="table-header-row">
-                            @for (col of batchColumns; track col) {
-                            <th>{{ col | titlecase }}</th>
-                            }
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @for (batch of batches; track batch.id) {
-                        <tr class="selectable-row">
-                            @for (col of batchColumns; track col) {
-                            <td>
-                                @if (col === 'status') {
-                                <span class="status-pill" [ngClass]="batch[col]?.toLowerCase()">
-                                    {{ batch[col] }}
-                                </span>
-                                } @else if (col.toLowerCase().includes('balance') || col.toLowerCase().includes('rate')
-                                || col.toLowerCase().includes('deposit')) {
-                                <div class="amount-container">
-                                    <span class="amount-value" [class.negative]="batch[col] < 0"
-                                        [class.positive]="batch[col] >= 0">
-                                        {{ batch[col] | currency:'USD':'symbol':'1.2-2' }}
-                                    </span>
-                                    <span class="currency-label">USD</span>
-                                </div>
-                                } @else {
-                                <div class="name-cell">
-                                    <span class="main-text">{{ batch[col] }}</span>
-                                    @if (col === 'customer' || col === 'name') {
-                                    <span class="sub-text">(405) 555-0128</span>
-                                    }
-                                </div>
-                                }
-                            </td>
-                            }
-                            <td class="actions-cell">
-                                <button class="btn-primary" style="padding: 6px 12px; font-size: 12px;"
-                                    (click)="viewBatch(batch.id)">
-                                    View
-                                </button>
-                            </td>
-                        </tr>
-                        } @empty {
-                        @if (!loading) {
-                        <tr>
-                            <td [attr.colspan]="batchColumns.length + 1" class="empty-state">
-                                No batches found. Please upload a file.
-                            </td>
-                        </tr>
-                        }
-                        }
-                    </tbody>
-                </table>
-            </div>
-        </div>
+    <div page-actions>
+        <button class="btn-primary" (click)="openUploadModal()" [disabled]="loading">
+            Upload New Batch
+        </button>
     </div>
     }
 
-    @if (activeTab === 'sp-records') {
-    <div class="tab-content">
-        <div class="availability-search-bar">
+    <div page-tabs>
+        <nav class="tables-nav">
+            <button class="nav-item" [class.active]="activeTab === 'batches'" (click)="switchTab('batches')">
+                Batches
+            </button>
+            <button class="nav-item" [class.active]="activeTab === 'sp-records'" (click)="switchTab('sp-records')">
+                SP Records Search
+            </button>
+        </nav>
+
+        @if (activeTab === 'sp-records') {
+        <div class="availability-search-bar" style="margin-bottom: 20px;">
             <div class="search-field">
                 <label>Latitude</label>
                 <input type="number" [(ngModel)]="latitude" placeholder="0.00" />
@@ -117,93 +50,67 @@
                 Search
             </button>
         </div>
+        }
+    </div>
 
-        @if (availabilityResponse) {
-        <div class="availability-result">
-            <div class="result-summary">
-                <div class="result-stat">
-                    <span class="stat-label">Total SPs Found</span>
-                    <span class="stat-value">{{ availabilityResponse.sp_count }}</span>
-                </div>
-                <div class="result-stat">
-                    <span class="stat-label">Location</span>
-                    <span class="stat-value">{{ availabilityResponse.latitude }}, {{ availabilityResponse.longitude
-                        }}</span>
-                </div>
-                <div class="result-stat">
-                    <span class="stat-label">Search Radius</span>
-                    <span class="stat-value">{{ availabilityResponse.radius }} KM</span>
-                </div>
-            </div>
-
-            @if (spIdRows.length > 0) {
-            <div class="result-ids-section">
-                <h4>Service Provider IDs</h4>
-                @for (row of spIdRows; track $index) {
-                <div class="ids-grid">
-                    @for (id of row; track id) {
-                    <span class="id-chip">
-                        {{ id }}
-                    </span>
-                    }
-                </div>
-                }
-            </div>
-            }
-
-            @if (availabilityResponse.sp_records?.length) {
-            <div class="modern-table-card"
-                style="border-radius: 0; border-left: none; border-right: none; border-bottom: none; box-shadow: none;">
-                <div class="table-wrapper">
-                    <table class="data-table">
-                        <thead>
-                            <tr class="table-header-row">
-                                <th>ID</th>
-                                <th>Name</th>
-                                <th>District</th>
-                                <th>Coordinates</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @for (sp of availabilityResponse.sp_records; track sp.id) {
-                            <tr class="selectable-row">
-                                <td><span class="main-text">#{{ sp.id }}</span></td>
-                                <td>
-                                    <div class="name-cell">
-                                        <span class="main-text">{{ sp.sp_name }}</span>
-                                        <span class="sub-text">SP Record</span>
-                                    </div>
-                                </td>
-                                <td>{{ sp.district_name }}</td>
-                                <td>
-                                    <span class="sub-text">{{ sp.sp_coordinates }}</span>
-                                </td>
-                            </tr>
-                            }
-                        </tbody>
-                    </table>
-                </div>
-            </div>
+    <ng-template #cellTemplate let-value let-col="column" let-item="item">
+        @if (col === 'status') {
+        <span class="status-pill" [ngClass]="value?.toLowerCase()">
+            {{ value }} 
+        </span>
+        }
+        @else if (
+        col.toLowerCase().includes('balance') ||
+        col.toLowerCase().includes('rate') ||
+        col.toLowerCase().includes('deposit')
+        ) {
+        <div class="amount-container">
+            <span class="amount-value" [class.negative]="value < 0" [class.positive]="value >= 0">
+                {{ value | currency:'USD':'symbol':'1.2-2' }}
+            </span>
+        </div>
+        }
+        @else if (col === 'actions') {
+        <div class="actions-cell">
+            @if (activeTab === 'batches') {
+            <button class="btn-primary" style="padding: 6px 12px; font-size: 12px;" (click)="viewBatch(item.id)">
+                View
+            </button>
+            <button class="btn-primary" style="padding: 6px 12px; font-size: 12px;" (click)="processBatch(item.id)">
+                Process
+            </button>
+            } @else {
+            <button class="btn-primary" style="padding: 6px 12px; font-size: 12px;" (click)="viewSp(item.id)">
+                View
+            </button>
+            <button class="btn-primary" style="padding: 6px 12px; font-size: 12px;" (click)="processSp(item.id)">
+                Process
+            </button>
             }
         </div>
         }
-    </div>
-    }
+        @else if (col === 'sp_name') {
+        <div class="name-cell">
+            <span class="main-text">{{ value }}</span>
+            <span class="sub-text">SP Record</span>
+        </div>
+        }
+        @else {
+        {{ value }}
+        }
+    </ng-template>
 
 
     @if (showUploadModal) {
     <div class="modal-backdrop upload-modal" (click)="closeUploadModal()">
         <div class="modal-box upload-card" (click)="$event.stopPropagation()">
             <button class="modal-close-btn" (click)="closeUploadModal()">&times;</button>
-
             <div class="upload-content">
                 <h2 class="upload-title">Upload your files</h2>
                 <p class="upload-subtitle">fast and easy way</p>
-
                 <div class="drop-zone" [class.dragging]="isDragging" (dragover)="onDragOver($event)"
                     (dragleave)="onDragLeave($event)" (drop)="onDrop($event)" (click)="triggerUpload()">
                     <input type="file" #fileUpload (change)="onFileSelected($event)" hidden />
-
                     <div class="drop-zone-content">
                         <img src="folder_icon.png" alt="Folder" class="folder-icon">
                         <p class="drop-text">
@@ -215,16 +122,12 @@
                         </p>
                     </div>
                 </div>
-
                 <button class="btn-submit" (click)="confirmUpload()" [disabled]="!selectedFile || loading">
-                    @if (loading) {
-                    Uploading...
-                    } @else {
-                    Submit
-                    }
+                    {{ loading ? 'Uploading...' : 'Submit' }}
                 </button>
             </div>
         </div>
     </div>
     }
-</div>
+
+</app-dynamic-table>

@@ -1,0 +1,33 @@
+<app-dynamic-table [data]="[]" [columns]="[]">
+
+  <!-- PAGE TITLE SLOT -->
+  <div page-title>
+    <h1 class="h1">SP Details</h1>
+  </div>
+
+  <!-- PAGE ACTIONS SLOT -->
+  <div page-actions>
+    <button class="back-btn" (click)="goBack()">← Back</button>
+  </div>
+
+  <!-- SP DETAILS CONTENT -->
+  @if (loading) {
+    <div class="loader">Loading SP Details...</div>
+  }
+
+  @if (errorMessage) {
+    <div class="error-box">{{ errorMessage }}</div>
+  }
+
+  @if (spData) {
+    <div class="details-card">
+      @for (field of orderedFields; track field.key) {
+        <div class="detail-row">
+          <div class="label">{{ field.label }}</div>
+          <div class="value">{{ spData[field.key] }}</div>
+        </div>
+      }
+    </div>
+  }
+
+</app-dynamic-table>

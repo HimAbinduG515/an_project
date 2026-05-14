@@ -1,87 +1,213 @@
-import { Component, OnInit, inject, PLATFORM_ID } from '@angular/core';
-import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { ActivatedRoute } from '@angular/router';
+import {
+  Component,
+  OnInit,
+  inject,
+  ChangeDetectorRef,
+} from '@angular/core';
+
+import { CommonModule } from '@angular/common';
+import { ActivatedRoute, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../services/api';
+import {
+  DynamicTable,
+  SortEvent,
+  PageEvent,
+} from '../../Components/dynamic-table/dynamic-table';
+
+interface RecordMeta {
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+  sortBy: string;
+  sortOrder: 'ASC' | 'DESC' | '';
+  allowedSortColumns: string[];
+}
 
 @Component({
   selector: 'app-batch-details',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, DynamicTable, FormsModule],
   templateUrl: './batch-details.html',
   styleUrl: './batch-details.css',
 })
 export class BatchDetails implements OnInit {
   private route = inject(ActivatedRoute);
+  private router = inject(Router);
   private apiService = inject(ApiService);
-  private platformId = inject(PLATFORM_ID);
+  private cdr = inject(ChangeDetectorRef);
 
-  batchId: number | null = null;
+  batchId!: number;
+
   records: any[] = [];
-  recordColumns: string[] = [];
-  fetchingRecords = false;
-  calculatingAvailability = false;
-  radius = 10;
-  loading = false; // Keep for template backward compatibility if needed, but we'll use specific ones
+  recordColumns: string[] = [
+    'id',
+    'batchId',
+    'deliverName',
+    'districtName',
+    'dCoordinates',
+    'sellerPersonCount',
+  ];
+
+  availabilityResponse: any = null;
+
+  loading = false;
+  availabilityLoading = false;
+
   errorMessage = '';
-  calculationResult: any = null;
+
+  currentPage = 1;
+  pageSize = 5;
+  totalPages = 1;
+  totalRecords = 0;
+
+  sortBy = '';
+  sortOrder: 'ASC' | 'DESC' | '' = '';
+
+  allowedSortColumns: string[] = [
+    'id',
+    'batchId',
+    'deliverName',
+    'districtName',
+    'dCoordinates',
+    'sellerPersonCount',
+  ];
+
+  columnLabels: Record<string, string> = {
+    id: 'ID',
+    batchId: 'Batch ID',
+    deliverName: 'Delivery Name',
+    districtName: 'District Name',
+    dCoordinates: 'Coordinates',
+    sellerPersonCount: 'Seller Person Count',
+  };
+  
 
   ngOnInit(): void {
-    const idParam = this.route.snapshot.paramMap.get('id');
-    if (idParam) {
-      this.batchId = Number(idParam);
-      // Using setTimeout to avoid ExpressionChangedAfterItHasBeenCheckedError
-      setTimeout(() => {
-        this.fetchRecords();
-      }, 0);
-    }
+    this.route.params.subscribe(params => {
+      this.batchId = Number(params['id']);
+      this.currentPage = 1;
+      this.fetchRecords();
+    });
   }
 
   fetchRecords(): void {
-    if (!this.batchId) return;
+    this.loading = true;
+    this.errorMessage = '';
 
-    this.fetchingRecords = true;
-    this.apiService.getBatchRecordsById(this.batchId).subscribe({
-      next: (response) => {
-        // Use the same robust toArray logic or simple data mapping
-        const data = response?.data || response?.records || response || [];
-        this.records = Array.isArray(data) ? data : [data];
+    this.apiService
+      .getBatchRecords(
+        this.batchId,
+        this.currentPage,
+        this.pageSize,
+        this.sortBy,
+        this.sortOrder,
+      )
+      .subscribe({
+        next: response => {
+          const data = Array.isArray(response?.data)
+            ? response.data
+            : [];
 
-        if (this.records.length > 0) {
-          this.recordColumns = Object.keys(this.records[0]).filter(key =>
-            !key.startsWith('_') && key !== 'updatedAt' && key !== '__v'
-          );
-        } else {
-          this.recordColumns = [];
-        }
-        this.fetchingRecords = false;
-      },
-      error: (err) => {
-        console.error('Fetch records error:', err);
-        this.errorMessage = 'Failed to load batch records';
-        this.fetchingRecords = false;
-      }
-    });
+          this.records = [...data];
+
+          this.recordColumns =
+            this.records.length > 0
+              ? Object.keys(this.records[0]).filter(
+                  key => key !== 'recordKey',
+                )
+              : [
+                  'id',
+                  'batchId',
+                  'deliverName',
+                  'districtName',
+                  'dCoordinates',
+                  'sellerPersonCount',
+                ];
+
+          const meta: RecordMeta | undefined = response?.meta;
+
+          if (meta) {
+            this.currentPage = meta.page;
+            this.pageSize = meta.limit;
+            this.totalPages = meta.totalPages;
+            this.totalRecords = meta.total;
+
+            if (this.sortBy && this.sortOrder) {
+              this.sortBy = meta.sortBy || '';
+              this.sortOrder = meta.sortOrder || '';
+            }
+
+            this.allowedSortColumns =
+              meta.allowedSortColumns?.length
+                ? meta.allowedSortColumns.filter(
+                    col => col !== 'recordKey',
+                  )
+                : [
+                    'id',
+                    'batchId',
+                    'deliverName',
+                    'districtName',
+                    'dCoordinates',
+                    'sellerPersonCount',
+                  ];
+          }
+
+          this.loading = false;
+          this.cdr.detectChanges();
+        },
+
+        error: error => {
+          console.error(error);
+          this.errorMessage = 'Failed to load batch records';
+          this.loading = false;
+          this.cdr.detectChanges();
+        },
+      });
+  }
+
+  onPageChange(event: PageEvent): void {
+    this.currentPage = event.page;
+    this.fetchRecords();
+  }
+
+  onPageSizeChange(size: number): void {
+    this.pageSize = size;
+    this.currentPage = 1;
+    this.fetchRecords();
+  }
+
+  onSortChange(event: SortEvent): void {
+    this.sortBy = event.sortBy;
+    this.sortOrder = event.sortOrder;
+    this.currentPage = 1;
+    this.fetchRecords();
+  }
+
+  goBack(): void {
+    this.router.navigate(['/tables']);
   }
 
   checkAvailability(): void {
-    if (!this.batchId) return;
+    this.availabilityLoading = true;
 
-    this.calculatingAvailability = true;
-    this.calculationResult = null;
-    this.errorMessage = '';
+    this.apiService
+      .calculateBatchAvailability(this.batchId, 10)
+      .subscribe({
+        next: response => {
+          this.availabilityResponse = response?.data || response;
+          this.availabilityLoading = false;
+          this.fetchRecords();
+          this.cdr.detectChanges();
+        },
 
-    this.apiService.calculateBatchAvailabilityLocal(this.batchId, this.radius).subscribe({
-      next: (data) => {
-        this.calculationResult = data;
-        this.calculatingAvailability = false;
-        alert('Availability calculation successful');
-      },
-      error: (err) => {
-        console.error('Calculation error:', err);
-        this.errorMessage = 'Failed to calculate availability (Check if localhost:3000 is running)';
-        this.calculatingAvailability = false;
-      }
-    });
+        error: error => {
+          console.error(error);
+          this.errorMessage = 'Failed to calculate availability';
+          this.availabilityLoading = false;
+          this.cdr.detectChanges();
+        },
+      });
   }
 }
